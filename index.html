@@ -195,10 +195,23 @@
   .guide { display: grid; grid-template-columns: 1.25fr 1fr; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
   .a-canvas { position: relative; min-height: 380px; background: linear-gradient(#f6f4ef, #ebe7de); touch-action: none; }
   .a-canvas canvas { display: block; width: 100%; height: 100%; position: absolute; inset: 0; }
+  .guide { min-height: 520px; }
   .a-side { padding: 22px; display: flex; flex-direction: column; gap: 10px; }
   .a-count { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
   .a-title { font-size: 22px; letter-spacing: -.02em; margin: 0; }
-  .a-text { margin: 0; flex: 1; }
+  .a-text { margin: 0; }
+  .a-need { flex: 1; font-size: 14px; }
+  .a-need ul { margin: 4px 0 0; padding-left: 18px; }
+  .a-need li { margin: 1px 0; }
+  .a-bar { position: absolute; left: 0; top: 0; height: 4px; width: calc(var(--p, 0) * 100%); background: var(--tpu); z-index: 2; opacity: 0; transition: opacity .3s; }
+  .a-ov { position: absolute; left: 14px; bottom: 14px; max-width: min(460px, calc(100% - 28px)); background: rgba(255,255,255,.93); color: #161616; border-radius: 12px; padding: 12px 14px; z-index: 2; opacity: 0; transform: translateY(6px); transition: opacity .15s, transform .15s; pointer-events: none; box-shadow: 0 4px 20px rgba(0,0,0,.08); }
+  .playing .a-ov, .playing .a-bar { opacity: 1; transform: none; }
+  .ov-step { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--tpu); }
+  .ov-title { font-size: 19px; font-weight: 650; letter-spacing: -.01em; }
+  .ov-line { font-size: 14px; color: #444; line-height: 1.4; margin: 2px 0 6px; }
+  .ov-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .ov-chips span { font-size: 12px; background: #f1eee8; border-radius: 99px; padding: 2px 9px; }
+  [data-asm-play] { width: 100%; }
   .a-nav { display: flex; gap: 8px; }
   .a-nav .btn { flex: 1; }
   .a-dots { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -441,16 +454,21 @@
 
 <section id="assembly">
   <h2>Assembly</h2>
-  <p class="sub">An afternoon, plus glue drying time. Click through the steps: new parts are in colour, parts from earlier steps are faded. Drag the picture to look around.</p>
+  <p class="sub">An afternoon, plus glue drying time. Click through the steps, or press <b>Play animation</b> to watch the whole build with your sizes: new parts drop in, in colour, and every step lists exactly what it uses. Drag the picture to look around.</p>
   <div class="guide" id="assembly-guide" tabindex="0">
-    <div class="a-canvas"></div>
+    <div class="a-canvas">
+      <div class="a-bar"></div>
+      <div class="a-ov" aria-live="polite"><div class="ov-step"></div><div class="ov-title"></div><div class="ov-line"></div><div class="ov-chips"></div></div>
+    </div>
     <div class="a-side">
       <div class="a-count"></div>
       <h3 class="a-title"></h3>
       <p class="a-text"></p>
+      <div class="a-need"></div>
       <div class="a-dots" role="group" aria-label="Steps"></div>
       <div class="a-nav"><button class="btn" data-prev>← Back</button><button class="btn primary" data-next>Next step →</button></div>
-      <div class="a-legend">Tip: use the ← → arrow keys.</div>
+      <button class="btn" data-asm-play>▶ Play animation</button>
+      <div class="a-legend">Tip: use the ← → arrow keys. Prefer a video? <a href="files/video/Assembly_Design-1.mp4" download>Design 1</a> · <a href="files/video/Assembly_Design-2.mp4" download>Design 2</a> (default sizes).</div>
     </div>
   </div>
 </section>
