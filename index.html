@@ -131,6 +131,13 @@
   @media (max-width: 720px) { .size-fields.compact fieldset { width: 100%; margin-right: 0; } .v-tabs .v-help { margin-left: 0; padding: 4px 0 0; width: 100%; } .v-lbl { font-size: 11px; } .v-lbl.arm { display: none; } .v-toasts { top: auto; bottom: 40px; left: 12px; right: 12px; max-width: none; align-items: stretch; } .v-status { font-size: 11px; } }
   .buy-group { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 14px 0 4px; }
   .buy-group:first-child { margin-top: 0; }
+  .buy-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .buy-row .check { flex: 1; }
+  .amz { flex: none; font-size: 12px; font-weight: 700; text-decoration: none; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 3px 9px; margin-top: 4px; white-space: nowrap; }
+  .amz:hover { border-color: var(--ink); }
+  .kit { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 12px; flex-wrap: wrap; }
+  .kit .btn { text-decoration: none; white-space: nowrap; }
+  .kit > div { flex: 1; min-width: 240px; font-size: 15px; line-height: 1.5; }
   .buy-actions { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
   footer { padding: 60px 0 40px; color: var(--muted); font-size: 14px; }
   @media (max-width: 720px) {
@@ -421,7 +428,12 @@
 <section id="hardware">
   <h2>What to buy</h2>
   <p class="sub">Everything else is laser cut or 3D printed (see <a href="#parts">Parts &amp; files</a>). These are standard metric parts from any hardware store, or grab a metric bolt assortment kit online. Counts update with your design and arm sections. Tick things off as you get them.</p>
+  <div class="card kit">
+    <div><b>Easiest way:</b> one metric bolt assortment kit covers every M8 and M6 bolt, nut and washer<span class="d2only">, and most M5/M3 parts</span>. Check the kit includes <b>M8 × 40</b> bolts (some stop at 30 mm); buy the M8 × 45 flat-head separately if it doesn't have one.</div>
+    <a class="btn primary" href="https://www.amazon.com/s?k=M8+M6+metric+bolt+nut+washer+assortment+kit" target="_blank" rel="noopener">Find a kit on Amazon ↗</a>
+  </div>
   <div class="card" id="checklist"></div>
+  <p class="pnote">Amazon links open a search for that exact part, so you can pick whatever's in stock and well rated. Bolts come in packs, so you'll have spares.</p>
   <div class="buy-actions"><button class="btn" data-copy-buy>Copy shopping list</button><span class="pnote" id="buy-copied"></span></div>
 </section>
 

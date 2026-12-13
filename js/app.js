@@ -209,43 +209,47 @@ function applyFix(c) {
 }
 
 // ---------- what to buy ----------
+// each item: [key, text, Amazon search]
+const amz = (q) => "https://www.amazon.com/s?k=" + encodeURIComponent(q);
 function buyList() {
   const N = P.N, j = N + 1, lp = laserParts(info).filter((t) => withCradle || !t.optional);
   const sheets = nest(lp, P).sheets.length;
-  const L = [
+  return [
     ["Bolts, nuts & washers", [
-      ["b2", `${2 * j} × M8 × 40 mm hex bolts (ISO 4017): one each side of every joint`],
-      ["b3", "1 × M8 × 45 mm countersunk (flat-head) bolt (ISO 10642): the swivel"],
-      ["b4", `${2 * j + 1} × M8 nuts (ISO 4032): pressed into the knobs`],
-      ["b5", `${4 * j + 1} × M8 flat washers, Ø16 (ISO 7089)`],
-      ["b6", "1 × M6 × 40 mm hex bolt + 1 × M6 nut: the clamp screw"],
-      ...(design === 2 ? [["b7", "4 × M5 × 35 hex bolts, 4 × M5 nuts, 8 × M5 washers: leg hinges"], ["b7b", "8 × M3 × 12 flat-head bolts + 8 × M3 nuts: hinge brackets"]] : []),
+      ["b2", `${2 * j} × M8 × 40 mm hex bolts (ISO 4017): one each side of every joint`, "M8 x 40mm hex head bolts"],
+      ["b3", "1 × M8 × 45 mm countersunk (flat-head) bolt (ISO 10642): the swivel", "M8 x 45mm countersunk flat head bolt"],
+      ["b4", `${2 * j + 1} × M8 nuts (ISO 4032): pressed into the knobs`, "M8 hex nuts"],
+      ["b5", `${4 * j + 1} × M8 flat washers, Ø16 (ISO 7089)`, "M8 flat washers 16mm"],
+      ["b6", "1 × M6 × 40 mm hex bolt + 1 × M6 nut: the clamp screw", "M6 x 40mm hex bolt with nut"],
+      ...(design === 2 ? [["b7", "4 × M5 × 35 hex bolts, 4 × M5 nuts, 8 × M5 washers: leg hinges", "M5 x 35mm hex bolts nuts washers"],
+                          ["b7b", "8 × M3 × 12 flat-head bolts + 8 × M3 nuts: hinge brackets", "M3 x 12mm flat head screws with nuts"]] : []),
     ]],
     ["Materials", [
-      ["b1", `${sheets} sheet${sheets > 1 ? "s" : ""} of 1/4″ plywood (Baltic birch is stiffest), sized to your laser bed`],
-      ["b8", `PETG filament (about ${design === 2 ? 220 : 170} g) and TPU 95A filament (about 160 g)`],
-      ["b9", "Wood glue, a few clamps, 220-grit sandpaper"],
+      ["b1", `${sheets} sheet${sheets > 1 ? "s" : ""} of 1/4″ plywood (Baltic birch is stiffest), sized to your laser bed`, "1/4 inch baltic birch plywood sheets laser"],
+      ["b8", `PETG filament (about ${design === 2 ? 220 : 170} g)`, "PETG filament 1.75mm"],
+      ["b8b", "TPU 95A filament (about 160 g)", "TPU 95A filament 1.75mm"],
+      ["b9", "Wood glue", "wood glue"],
+      ["b9b", "A few clamps and 220-grit sandpaper", "spring clamps woodworking"],
     ]],
     ["Optional", [
-      ["b12", `Rubber or cork washers, only if you don't print the TPU ones: ${4 * j} × Ø20 with an M8 hole${design === 2 ? ", 8 × Ø14 with an M5 hole" : ""}`],
-      ...(withCradle ? [["b13", "2 × #6 wood screws, about 1-1/4″: HDMI cradle"]] : []),
-      ["b14", "A tube of super glue: keeps the nuts in the knobs"],
+      ["b12", `Rubber or cork washers, only if you don't print the TPU ones: ${4 * j} × Ø20 with an M8 hole${design === 2 ? ", 8 × Ø14 with an M5 hole" : ""}`, "rubber washers M8 20mm"],
+      ...(withCradle ? [["b13", "2 × #6 wood screws, about 1-1/4″: HDMI cradle", "#6 x 1-1/4 wood screws"]] : []),
+      ["b14", "A tube of super glue: keeps the nuts in the knobs", "super glue gel"],
     ]],
   ];
-  return L;
 }
 const BUY_KEY = "deskPlatformTwinChecklist";
 function renderBuy() {
   const saved = store.get(BUY_KEY) || {};
-  $("#checklist").innerHTML = buyList().map(([g, items]) => `<div class="buy-group">${g}</div>` + items.map(([k, t]) =>
-    `<label class="check"><input type="checkbox" data-k="${k}" ${saved[k] ? "checked" : ""}><span class="${saved[k] ? "done" : ""}">${t}</span></label>`).join("")).join("");
+  $("#checklist").innerHTML = buyList().map(([g, items]) => `<div class="buy-group">${g}</div>` + items.map(([k, t, q]) =>
+    `<div class="buy-row"><label class="check"><input type="checkbox" data-k="${k}" ${saved[k] ? "checked" : ""}><span class="${saved[k] ? "done" : ""}">${t}</span></label><a class="amz" href="${amz(q)}" target="_blank" rel="noopener">Amazon ↗</a></div>`).join("")).join("");
   $("#checklist").querySelectorAll("input").forEach((b) => b.addEventListener("change", () => {
     const sv = store.get(BUY_KEY) || {}; sv[b.dataset.k] = b.checked; store.set(BUY_KEY, sv);
     b.nextElementSibling.classList.toggle("done", b.checked);
   }));
 }
 $("[data-copy-buy]").addEventListener("click", async () => {
-  const txt = `Laptop arm + mini desk: shopping list (Design ${design}, ${P.N} arm sections)\n` + buyList().map(([g, items]) => `\n${g}\n` + items.map(([, t]) => `- ${t}`).join("\n")).join("\n") + "\n";
+  const txt = `Laptop arm + mini desk: shopping list (Design ${design}, ${P.N} arm sections)\n` + buyList().map(([g, items]) => `\n${g}\n` + items.map(([, t, q]) => `- ${t}\n  ${amz(q)}`).join("\n")).join("\n") + "\n";
   try { await navigator.clipboard.writeText(txt); $("#buy-copied").textContent = "Copied"; } catch { $("#buy-copied").textContent = "Couldn't copy: select the list and copy it"; }
   setTimeout(() => ($("#buy-copied").textContent = ""), 2500);
 });
