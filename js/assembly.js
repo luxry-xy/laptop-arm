@@ -5,7 +5,7 @@ import { buildRig, GHOST, mat } from "./rig.js";
 import { secNames, CATALOG } from "./geom.js";
 
 const ARM = { sw: 0, sh: -35, el: 35, wr: 0, off: 0, leg: 0 };
-function steps(d, n = 2) {
+function steps(d, n = 2, free = false) {
   const j = n + 1;   // joints per arm: shoulder, elbows, wrist
   const tray = ["tray", "fin", "rails", "bumper"];
   const s = [
@@ -39,8 +39,41 @@ function steps(d, n = 2) {
     { t: "HDMI cradle (optional)", show: ["cradle"], hi: ["cradle"], cradle: true, only: true, s: "Glue back, spacer, spacer, front. Screw it to the shelf upright.", hw: ["2 × #6 × 1-1/4″ wood screws", "Wood glue"],
       x: "Glue back → spacer → spacer → front. Screw it to the shelf upright, then drop the hub in, USB ports up." },
   );
+  if (free) {
+    // print-only version: same order, printed pins and press fits instead of bolts and glue
+    const nm = secNames(n);
+    const armUse = nm.flatMap((x, i) => (i % 2 === 0 ? [`2 × ${x} (printed solid)`, `1 × ${x} rung`] : [`2 × ${x} plate, outer`, `2 × ${x} plate, inner (with spacer)`, `1 × ${x} rung`]));
+    const F = {
+      "Test fit": { t: "Test print", s: "Print one fin and the tray piece with the fin slots. The tab should press in snugly.", use: ["1 × Tray plate piece", "1 × Tray fin"],
+        x: "Print one tray fin and the tray plate piece that has the fin slots first. Push the fin tab into its slot: it should press in snugly. If it's loose or won't go, change the layer thickness in <b>Change sizes</b> (under the 3D model) and download fresh files. Also run one knob onto one pin before printing the rest." },
+      "Glue the clamp": { t: "Fit the clamp screw", show: ["clamp", "clampKnob"], hi: ["clamp", "clampKnob"], s: "Slide the screw block into the window in the clamp's bottom bar, then thread the screw up through it.", hw: [], use: ["1 × C-clamp (one piece)", "1 × Clamp screw block", "1 × Clamp screw with knob", "1 × Clamp pressure pad", "1 × Clamp pad grip"],
+        x: "The clamp prints as one solid part, so there's nothing to glue. Slide the screw block sideways into the window in the bottom bar, then thread the clamp screw up through the bar and the block from underneath. Set the TPU grip on the pressure pad: the clamp pressure holds it in place." },
+      "Glue the arms": { t: "Put the arms together", s: "Press each rung through its pair of arms. The plate sections' spacers are already printed on.", hw: [], use: armUse,
+        x: "Solid sections print as one 1/2″ part each. Press each rung through its two arm pieces: it's a snug fit (tap it with a mallet if needed). On the plate sections the spacer is printed onto the inner plate, so the outer plate just sits against it until the pins go in." },
+      "Build the tray": { s: "Slide the tray pieces together on their dovetails, press in the fins (open slots down), rails and lip, then the bumpers.", hw: [], use: ["Tray plate pieces", info2(n), "2 × Guardrail", "Back rail piece(s)", "1 × Front lip", "4 × Edge bumper quarter"],
+        x: "Lay the tray pieces flat and push the dovetails together from above. Press the fins into the tray (open slots pointing down), then the guardrails, back rail and front lip. The fins lock the tray pieces together. Press the 4 TPU bumper pieces onto the edge. A tab that printed loose can take a drop of any glue." },
+      "Build the desk base": { s: "Slide the brace pieces together, press the brace into both sides, foot caps on.", hw: [],
+        x: "Join the brace pieces on their dovetails, then press the brace's end tabs into the two sides. Push a TPU foot cap onto each end. The top tabs just drop into the tray." },
+      "Fit the folding legs": { s: "Knuckles press onto the leg tabs, brackets peg under the tray, then pin each hinge with TPU washers.", hw: ["8 × Bracket peg"],
+        x: "Press a knuckle onto each leg top tab and push foot caps onto the bottom ends. Peg the 4 brackets under the tray (mirrored ones on the left). At each hinge: hinge pin, bracket ear, TPU washer, knuckle, TPU washer, bracket ear, hinge knob." },
+      "Prep the knobs": { t: "Check the threads", s: "Run every knob onto a pin once, all the way, so each thread is clean before it carries load.", hw: [],
+        x: "Screw every knob all the way onto a pin and back off, and run the clamp screw through its block. If one is tight, clean the thread with a few turns back and forth. Nothing gets glued." },
+      "Clamp it on": { s: "Pad on the bottom bar, slide onto the shelf, spin the knob until the pad presses the shelf, then snug.",
+        x: "Set the pressure pad on the clamp's bottom bar, walls down around the bar and grip side up. Slide the clamp onto the shelf board and spin the round knob until the pad presses the shelf, then snug it by hand: printed threads don't need force. Make sure the shelf itself is screwed down." },
+      "Add the swivel": { s: "Countersunk pin down through the yoke and the front jaw. PETG washer and knob underneath.", hw: [],
+        x: "Drop the countersunk pin down through the yoke and the clamp's front jaw. Add a PETG washer and a knob underneath." },
+      "Mount both arms": { s: "Each joint: pin, PETG washer, plate, TPU washer, part, TPU washer, plate, PETG washer, knob.", hw: [],
+        x: "At each joint: pin from the inside, PETG washer, plate or yoke ear, TPU friction washer, the part in the middle, TPU friction washer, plate or ear, PETG washer, knob on the outside. The wrist pins stay in the upper arms." },
+      "Drop the tray on": { s: "Lower the fin slots onto the wrist pins, then snug the wrist knobs." },
+      "Adjust and load": { s: "Loosen, move, snug. Check the heaviest laptop in the Precautions, and re-snug every week or two.",
+        x: "Loosen a knob, move, tighten. Work both knobs of a joint together. Printed parts relax a little over the first days, so re-snug the knobs now and then, and check the <b>Precautions</b> for the heaviest laptop your sizes hold." },
+      "HDMI cradle (optional)": { s: "Back and spacers are one print. Glue on the front and screw it to the shelf upright.", hw: ["2 × #6 × 1-1/4″ wood screws (or strong double-sided tape)", "Glue"] },
+    };
+    for (const st of s) if (F[st.t]) { const f = F[st.t]; if (f.x === undefined && f.s) f.x = st.x.replace(/bolts?/g, (m) => (m === "bolt" ? "pin" : "pins")); Object.assign(st, f); }
+  }
   return s;
 }
+const info2 = (n) => (n % 2 ? "4 × Tray fin plate" : "2 × Tray fin");
 
 const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 const clamp01 = (t) => Math.max(0, Math.min(1, t));
@@ -95,7 +128,7 @@ export function createAssembly(root) {
     scene.add(rig.root);
     for (const m of rig.meshes) m.userData.home = m.position.clone();
     names = new Map(info.parts.filter((x) => x.tpl).map((x) => [x.tpl, x.meta?.name || CATALOG[x.tpl]?.name || x.tpl]));
-    list = steps(info.design, info.N);
+    list = steps(info.design, info.N, !!info.free);
     list.forEach((s, k) => (s.parts = s.use || partsFor(k)));
     i = Math.min(i, list.length - 1);
     dots.innerHTML = list.map((s, k) => `<button aria-label="Step ${k + 1}: ${s.t}"></button>`).join("");

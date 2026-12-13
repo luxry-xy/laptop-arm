@@ -136,6 +136,10 @@
   .amz { flex: none; font-size: 12px; font-weight: 700; text-decoration: none; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 3px 9px; margin-top: 4px; white-space: nowrap; }
   .amz:hover { border-color: var(--ink); }
   .amz.ghost { color: var(--muted); font-weight: 600; }
+  .is-free .paid-only, body:not(.is-free) .free-only { display: none !important; }
+  .ver ul { margin: 6px 0 0; padding-left: 18px; }
+  .ver li { margin: 4px 0; }
+  .is-free [data-mode-card="free"], body:not(.is-free) [data-mode-card="paid"] { outline: 2px solid var(--tpu); outline-offset: -2px; }
   em.pack { font-style: normal; font-size: 12px; color: var(--muted); white-space: nowrap; }
   .kit { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 12px; flex-wrap: wrap; }
   .kit .btn { text-decoration: none; white-space: nowrap; }
@@ -243,6 +247,10 @@
         <button data-design="1" aria-pressed="true">Design 1 · desk base</button>
         <button data-design="2" aria-pressed="false">Design 2 · folding legs</button>
       </div>
+      <div class="v-seg" role="group" aria-label="Version">
+        <button data-mode="free" aria-pressed="false" title="Only a 3D printer and filament">Free · print only</button>
+        <button data-mode="paid" aria-pressed="true" title="Bolts, plywood and glue from the store">Paid · store parts</button>
+      </div>
       <div class="v-actions">
         <button class="v-play" data-play aria-pressed="false">Start</button>
         <button data-reset>Reset</button>
@@ -268,6 +276,7 @@
 <nav class="toc"><div class="wrap">
   <a href="#viewer">3D</a>
   <a href="#precautions">Precautions</a>
+  <a href="#versions">Free vs paid</a>
   <a href="#designs">Designs</a>
   <a href="#parts">Parts &amp; files</a>
   <a href="#settings">Print settings</a>
@@ -342,6 +351,31 @@
   </div>
 </section>
 
+<section id="versions">
+  <h2>Free or paid version</h2>
+  <p class="sub">Both designs come in two versions. Switch with the buttons on the 3D model: the parts, files, shopping list, checks and assembly steps all follow.</p>
+  <div class="grid2">
+    <div class="card ver" data-mode-card="free">
+      <h3>Free · 3D print only</h3>
+      <ul>
+        <li><b>Nothing to buy</b> if you have a printer: about 1.5 kg of PETG and a little TPU.</li>
+        <li>Printed threaded pins and knobs replace the bolts and nuts. No glue: parts press-fit, the clamp prints in one piece.</li>
+        <li>Tray and long parts split into pieces that fit your print bed and slide together with dovetails.</li>
+        <li><b>Limits:</b> about half the holding power (the checks show the heaviest laptop it holds), more bounce, and the knobs need re-snugging every week or two as the plastic relaxes. Lots of print time.</li>
+      </ul>
+    </div>
+    <div class="card ver" data-mode-card="paid">
+      <h3>Paid · store parts</h3>
+      <ul>
+        <li>Steel M8 bolts, 1/4″ Baltic birch plywood and wood glue from Amazon or a hardware store (one-click cart in <a href="#hardware">What to buy</a>).</li>
+        <li>Laser-cut plywood is about 5× stiffer than printed plastic, and steel bolts clamp the joints about twice as hard.</li>
+        <li>Holds heavier laptops further out, stays put, and only the small parts are printed.</li>
+        <li>Needs a laser cutter (school makerspace or library) and a day for glue to dry.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
 <section id="designs">
   <h2>Pick a design</h2>
   <p class="sub">Both use the same twin arm, shelf clamp and tray. Only the desk-mode legs differ. Switch with the buttons on the 3D model.</p>
@@ -369,17 +403,19 @@
 
 <section id="parts">
   <h2>Parts &amp; files</h2>
-  <p class="sub">Made for <b class="cur-design"></b> at your sizes. Laser parts go to the laser cutter (LightBurn), printed parts go to your slicer (Bambu Studio, PrusaSlicer, Cura, Orca). Each row downloads just that part; the zip buttons grab everything.</p>
+  <p class="sub">Made for <b class="cur-design"></b> at your sizes. <span class="paid-only">Laser parts go to the laser cutter (LightBurn), printed parts go to your slicer (Bambu Studio, PrusaSlicer, Cura, Orca).</span><span class="free-only">Every part goes to your slicer (Bambu Studio, PrusaSlicer, Cura, Orca), already split to fit your print bed.</span> Each row downloads just that part; the zip buttons grab everything.</p>
   <div class="parts-head"><span class="ck-summary"></span><label class="toggle"><input type="checkbox" id="cradle-toggle"> Include the optional HDMI hub cradle</label></div>
-  <div class="card pcard">
+  <div class="card pcard paid-only">
     <div class="pcard-top"><h3><span class="tag wood">Laser cut</span> 1/4″ plywood · SVG for LightBurn, DXF for anything else</h3><button class="btn primary" data-zip="laser">All laser files (.zip)</button></div>
     <div class="sheetbar">Whole sheets, laid out for your bed: <span id="sheet-links"></span></div>
     <div class="tablewrap"><table><thead><tr><th>Qty</th><th>Part</th><th>Size</th><th></th></tr></thead><tbody id="laser-rows"></tbody></table></div>
   </div>
   <div class="card pcard">
-    <div class="pcard-top"><h3><span class="tag pla">3D print</span> STL, already sitting flat</h3><button class="btn primary" data-zip="print">All print files (.zip)</button></div>
+    <div class="pcard-top"><h3><span class="tag pla">3D print</span> STL, already sitting flat<span class="free-only"> · every part, made to your sizes</span></h3><button class="btn primary" data-zip="print">All print files (.zip)</button></div>
     <div class="tablewrap"><table><thead><tr><th>Qty</th><th>Part</th><th>Filament</th><th>Size</th><th></th></tr></thead><tbody id="print-rows"></tbody></table></div>
   </div>
+  <p class="note free-only"><b>Print one test piece first.</b> Print a tray fin and push its tab into a corner offcut of the tray plate's slot (or print the tray piece with the fin slots first). It should press in snugly. If it's loose or won't go, change the <b>layer thickness</b> in <a href="#viewer">Change sizes</a> and download again. Run one knob onto one pin before printing all of them.</p>
+  <div class="paid-only">
   <p class="note"><b>Cut one test piece first.</b> Cut a tray fin layer and check its tab fits the tray slot before cutting everything. If it's loose or tight, set your measured plywood thickness in <a href="#viewer">Change sizes</a> and download again.</p>
   <h3 style="margin:26px 0 10px">Into LightBurn in 4 steps</h3>
   <ol class="steps">
@@ -389,6 +425,7 @@
     <li><b>Test, then cut.</b> Cut one small part first and check it fits. Then run the full sheet.</li>
   </ol>
   <p class="note">The sheet layouts already fit the laser bed size you entered in <b>Change sizes</b>.</p>
+  </div>
 </section>
 
 <section id="settings">
@@ -422,7 +459,20 @@
       <ul><li>Dry the spool first; wet TPU strings and bubbles.</li></ul>
     </div>
   </div>
-  <div class="grid2" style="margin-top:14px">
+  <div class="card free-only" style="margin-top:14px">
+    <h3><span class="tag pla">PETG</span>&nbsp; free version: arms, clamp, tray, pins and knobs</h3>
+    <div class="kv">
+      <div>Arms, clamp, fins</div><div>0.2 mm layers, 5 walls, 40% gyroid, flat on the bed</div>
+      <div>Tray, rails, base, legs</div><div>0.2 mm layers, 3 walls, 20% gyroid</div>
+      <div>Pins, knobs, clamp screw + block</div><div>0.16 mm layers, 100% infill, standing up (threads vertical), no supports</div>
+      <div>Washers</div><div>PETG ones 100%, TPU friction washers 3 walls</div>
+    </div>
+    <ul>
+      <li>Thread fit: run each knob onto its pin before assembly. If it's tight, set your slicer's horizontal expansion (XY compensation) to −0.05 mm for the knobs and print again.</li>
+      <li>Dovetails: clean any elephant's foot off the bottom edge with a file so the pieces slide together.</li>
+    </ul>
+  </div>
+  <div class="grid2 paid-only" style="margin-top:14px">
     <div class="card">
       <h3><span class="tag wood">Laser</span>&nbsp; 1/4″ plywood</h3>
       <ul>
@@ -442,13 +492,15 @@
 
 <section id="hardware">
   <h2>What to buy</h2>
-  <p class="sub">Everything else is laser cut or 3D printed (see <a href="#parts">Parts &amp; files</a>). These are standard metric parts from any hardware store, or grab a metric bolt assortment kit online. Counts update with your design and arm sections. Tick things off as you get them.</p>
-  <div class="card kit">
+  <p class="sub free-only">The free version is printed top to bottom, so the only thing on the list is filament. Amounts update with your sizes.</p>
+  <p class="sub paid-only">Everything else is laser cut or 3D printed (see <a href="#parts">Parts &amp; files</a>). These are standard metric parts from any hardware store, or grab a metric bolt assortment kit online. Counts update with your design and arm sections. Tick things off as you get them.</p>
+  <div class="card kit paid-only">
     <div><b>One click:</b> put every bolt, nut, washer, the plywood, filament and glue in your Amazon cart, already sized for your design and arm sections (<span id="cart-count"></span>). Amazon shows the list first, so you can remove anything you already have before adding.</div>
     <a class="btn primary" id="cart-btn" href="#" target="_blank" rel="noopener">Add all to Amazon cart ↗</a>
   </div>
+  <div class="card kit free-only" id="buy-free"><div><b>Free version: nothing to buy.</b> Every part, including the pins, knobs and washers, is 3D printed. You just need filament.</div></div>
   <div class="card" id="checklist"></div>
-  <p class="pnote">“View item” opens the exact listing the cart uses. Listings change: if one sells out, Amazon's cart page leaves it off, so just search the size written on that row. Bolts come in packs, so you'll have spares. Items marked “Search” aren't in the cart.</p>
+  <p class="pnote paid-only">“View item” opens the exact listing the cart uses. Listings change: if one sells out, Amazon's cart page leaves it off, so just search the size written on that row. Bolts come in packs, so you'll have spares. Items marked “Search” aren't in the cart.</p>
   <div class="buy-actions"><button class="btn" data-copy-buy>Copy shopping list</button><span class="pnote" id="buy-copied"></span></div>
 </section>
 
@@ -468,7 +520,7 @@
       <div class="a-dots" role="group" aria-label="Steps"></div>
       <div class="a-nav"><button class="btn" data-prev>← Back</button><button class="btn primary" data-next>Next step →</button></div>
       <button class="btn" data-asm-play>▶ Play animation</button>
-      <div class="a-legend">Tip: use the ← → arrow keys. Prefer a video? <a href="files/video/Assembly_Design-1.mp4" download>Design 1</a> · <a href="files/video/Assembly_Design-2.mp4" download>Design 2</a> (default sizes).</div>
+      <div class="a-legend">Tip: use the ← → arrow keys. <span class="paid-only">Prefer a video? <a href="files/video/Assembly_Design-1.mp4" download>Design 1</a> · <a href="files/video/Assembly_Design-2.mp4" download>Design 2</a> (default sizes).</span></div>
     </div>
   </div>
 </section>
