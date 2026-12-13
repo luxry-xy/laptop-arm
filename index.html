@@ -129,6 +129,9 @@
   .ck.fixed .ck-i { background: #d96e00; }
   .fixbtn { margin-top: 6px; font-size: 13px; padding: 4px 12px; }
   @media (max-width: 720px) { .size-fields.compact fieldset { width: 100%; margin-right: 0; } .v-tabs .v-help { margin-left: 0; padding: 4px 0 0; width: 100%; } .v-lbl { font-size: 11px; } .v-lbl.arm { display: none; } .v-toasts { top: auto; bottom: 40px; left: 12px; right: 12px; max-width: none; align-items: stretch; } .v-status { font-size: 11px; } }
+  .buy-group { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 14px 0 4px; }
+  .buy-group:first-child { margin-top: 0; }
+  .buy-actions { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
   footer { padding: 60px 0 40px; color: var(--muted); font-size: 14px; }
   @media (max-width: 720px) {
     .stats { grid-template-columns: repeat(2, 1fr); }
@@ -246,7 +249,7 @@
   <a href="#designs">Designs</a>
   <a href="#parts">Parts &amp; files</a>
   <a href="#settings">Print settings</a>
-  <a href="#hardware">Hardware</a>
+  <a href="#hardware">What to buy</a>
   <a href="#assembly">Assembly</a>
   <a href="#modes">Modes</a>
 </div></nav>
@@ -416,21 +419,10 @@
 </section>
 
 <section id="hardware">
-  <h2>Hardware &amp; supplies</h2>
-  <p class="sub">Tick things off as you get them.</p>
-  <div class="card" id="checklist">
-    <label class="check"><input type="checkbox" data-k="b1"><span>1/4″ plywood: the number of sheets for your sizes is shown at the top (“sheets on your laser bed”)</span></label>
-    <label class="check"><input type="checkbox" data-k="b2"><span>6 × M8 × 40 mm hex bolts, ISO 4017 (shoulder, elbow, wrist on both arms, for a 2-section arm)</span></label>
-    <label class="check"><input type="checkbox" data-k="b3"><span>1 × M8 × 45 mm countersunk (flat-head) bolt, ISO 10642 (swivel)</span></label>
-    <label class="check"><input type="checkbox" data-k="b4"><span>7 × M8 nuts, ISO 4032 (pressed into the knobs)</span></label>
-    <label class="check"><input type="checkbox" data-k="b5"><span>13 × M8 flat washers (ISO 7089, Ø16) and 12 × 1 mm rubber or cork washers (Ø20, M8 hole)</span></label>
-    <label class="check" id="hw-extra" hidden><input type="checkbox" data-k="b11"><span></span></label>
-    <label class="check"><input type="checkbox" data-k="b6"><span>1 × M6 × 40 mm hex bolt + 1 × M6 nut (clamp screw)</span></label>
-    <label class="check"><input type="checkbox" data-k="b7"><span>Design 2 only: 4 × M5 × 35 hex bolts, 4 × M5 nuts, 8 × M5 washers, 8 × 1 mm rubber washers (M5), 8 × M3 × 12 flat-head bolts + nuts</span></label>
-    <label class="check"><input type="checkbox" data-k="b8"><span>Optional: 2 × #6 wood screws, about 1-1/4″ (HDMI cradle)</span></label>
-    <label class="check"><input type="checkbox" data-k="b9"><span>PETG (~150 g, Design 2 ~200 g) and TPU 95A (~150 g)</span></label>
-    <label class="check"><input type="checkbox" data-k="b10"><span>Wood glue, clamps, 220-grit sandpaper</span></label>
-  </div>
+  <h2>What to buy</h2>
+  <p class="sub">Everything else is laser cut or 3D printed (see <a href="#parts">Parts &amp; files</a>). These are standard metric parts from any hardware store, or grab a metric bolt assortment kit online. Counts update with your design and arm sections. Tick things off as you get them.</p>
+  <div class="card" id="checklist"></div>
+  <div class="buy-actions"><button class="btn" data-copy-buy>Copy shopping list</button><span class="pnote" id="buy-copied"></span></div>
 </section>
 
 <section id="assembly">
@@ -480,21 +472,6 @@
 <footer class="wrap">Twin Laptop Arm + Mini Desk · laser-cut plywood + PETG + TPU</footer>
 
 
-<script>
-  (function () {
-    var boxes = document.querySelectorAll('#checklist input[type=checkbox]');
-    var saved = {};
-    try { saved = JSON.parse(localStorage.getItem('deskPlatformTwinChecklist') || '{}'); } catch (e) {}
-    boxes.forEach(function (b) {
-      var span = b.nextElementSibling;
-      if (saved[b.dataset.k]) { b.checked = true; span.classList.add('done'); }
-      b.addEventListener('change', function () {
-        span.classList.toggle('done', b.checked);
-        saved[b.dataset.k] = b.checked;
-        try { localStorage.setItem('deskPlatformTwinChecklist', JSON.stringify(saved)); } catch (e) {}
-      });
-    });
-  })();
-</script>
+
 </body>
 </html>

@@ -24,9 +24,9 @@ function steps(d, n = 2) {
     x: "Glue a knuckle onto each leg top tab and push foot caps onto the bottom ends. Bolt the 4 brackets under the tray with M3 flat-heads (mirrored ones on the left). At each hinge: M5 bolt, washer, bracket ear, rubber washer, knuckle, rubber washer, bracket ear, washer, M5 knob." });
   s.push(
     { t: "Prep the knobs", show: ["clampKnob", "swivelHw", "jointHw", ...(d === 2 ? ["legHw"] : [])], hi: ["clampKnob", "swivelHw", "jointHw", "legHw"], only: true,
-      x: "Press an M8 nut into every M8 knob (a vise or a bolt and washer works), and the M6 bolt head into the M6 knob. A dab of super glue keeps them put." },
+      x: "Press an M8 nut into every M8 knob (a vise or a bolt and washer works), and the M6 bolt head into the round clamp knob (pocket side). Glue the TPU grip onto the top of the clamp pressure pad. A dab of super glue keeps them put." },
     { t: "Clamp it on", show: ["clamp", "clampKnob"], hi: ["clamp", "clampKnob"], board: true,
-      x: "Slide the clamp onto the shelf board, opening toward the board. Screw the M6 knob up until it bites the board. Make sure the shelf itself is screwed down." },
+      x: "Set the pressure pad on the clamp's bottom bar, walls down around the bar and grip side up. Slide the clamp onto the shelf board, then spin the round knob until the pad presses the shelf, plus one firm twist. The pad can't spin or fall out, so the bolt never digs into your shelf. Make sure the shelf itself is screwed down." },
     { t: "Add the swivel", show: ["clamp", "clampKnob", "yoke", "swivelHw"], hi: ["yoke", "swivelHw"], board: true,
       x: "Drop the flat-head M8 bolt down through the yoke and the clamp's front jaw. Add a washer and an M8 knob underneath." },
     { t: "Mount both arms", show: ["clamp", "clampKnob", "yoke", "swivelHw", "arm", "jointHw"], hi: ["arm", "jointHw"], board: true,

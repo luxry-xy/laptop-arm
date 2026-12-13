@@ -84,7 +84,11 @@ export const CATALOG = {
   cradleFront: { name: "HDMI cradle front", kind: "laser", optional: true, note: "Optional. Lips hold the hub; ports stay open on top." },
 
   knobM8:   { name: "Knob, M8", kind: "print", mat: "PETG", qty: 7, file: "PETG_Knob-M8_print-x7.stl", size: "Ø40 × 14", note: "Swivel + shoulder, elbow and wrist on both arms. An M8 nut presses into the hex pocket." },
-  knobM6:   { name: "Knob, M6", kind: "print", mat: "PETG", qty: 1, file: "PETG_Knob-M6_print-x1.stl", size: "Ø36 × 14", note: "Clamp screw. The M6 bolt head presses into the hex pocket." },
+  knobM6:   { name: "Clamp knob, M6 (round grip)", kind: "print", mat: "PETG", qty: 1, file: "PETG_Knob-M6_print-x1.stl", size: "Ø50 × 16", note: "Round knob with 30 fine ridges, so you can spin it with a thumb from any side. The M6 bolt head presses into the hex pocket. Print pocket side up." },
+  clampPad: { name: "Clamp pressure pad", kind: "print", mat: "PETG", qty: 1, file: "PETG_Clamp-pressure-pad_print-x1.stl", size: "44 × 40 × 20", note: "The screw pushes this up against the shelf instead of digging in with its tip. Its side walls wrap the clamp's bottom bar so it can't spin or fall out. Print plate side down." },
+  padGrip:  { name: "Clamp pad grip", kind: "print", mat: "TPU", qty: 1, file: "TPU_Clamp-pad-grip_print-x1.stl", size: "42 × 38 × 1.5", note: "Glue on top of the pressure pad. A scrap of rubber or cork works too." },
+  washerM8: { name: "Joint washer, M8 (rubber)", kind: "print", mat: "TPU", qty: 12, file: "TPU_Washer-M8_print-x1.stl", size: "Ø20 × 1", note: "The friction washers that make the joints hold. Two on each side of every joint. Or buy rubber/cork ones." },
+  washerM5: { name: "Hinge washer, M5 (rubber)", kind: "print", mat: "TPU", qty: 8, d: 2, file: "TPU_Washer-M5_print-x1.stl", size: "Ø14 × 1", note: "Two at each leg hinge. Or buy rubber ones." },
   yoke:     { name: "Swivel yoke (twin)", kind: "print", mat: "PETG", qty: 1, file: "PETG_Swivel-yoke-twin_print-x1.stl", size: "137 × 50 × 63", note: "Carries both lower arms. Print disk-side down." },
   bumper:   { name: "Edge bumper quarter", kind: "print", mat: "TPU", qty: 2, gen: "bumper", note: "Wraps the tray edge. Made to your tray size." },
   bumperM:  { name: "Edge bumper quarter (mirrored)", kind: "print", mat: "TPU", qty: 2, gen: "bumperM", note: "The other two corners." },
@@ -116,10 +120,16 @@ export function build(design, P) {
     out.push({ tpl, tag, group, plane: pl, poly, depth, color, meta });
   };
   // hardware helpers
-  const washer = (tag, group, o, n, od, id, t, col) => part(null, tag, group, axisPlane(o, n), [circ(0, 0, od / 2, 20)], [circ(0, 0, id / 2, 14)], t, col);
+  const washer = (tag, group, o, n, od, id, t, col, tpl = null) => part(tpl, tag, group, axisPlane(o, n), [circ(0, 0, od / 2, 20)], [circ(0, 0, id / 2, 14)], t, col);
   const bolt = (tag, group, o, n, len, dia, af, ht) => {
     part(null, tag, group, axisPlane(add3(o, n, -ht), n), [hexa(0, 0, af / Math.sqrt(3))], [], ht, "steel");
     part(null, tag, group, axisPlane(o, n), [circ(0, 0, dia / 2, 14)], [], len, "steel");
+  };
+  // clamp knob: round Ø50 with 30 fine ridges, hex pocket on the side facing the clamp
+  const gripKnob = (tpl, tag, group, o, n, af, hole) => {
+    const ridges = Array.from({ length: 30 }, (_, i) => circ(25.4 * Math.cos((i * 12 * Math.PI) / 180), 25.4 * Math.sin((i * 12 * Math.PI) / 180), 1.6, 12));
+    part(tpl, tag, group, axisPlane(o, n), [circ(0, 0, 25, 60)], [...ridges, hexa(0, 0, af / Math.sqrt(3) + 0.1)], 8, "dark");
+    part(null, tag, group, axisPlane(add3(o, n, 8), n), [circ(0, 0, 25, 60)], [...ridges, circ(0, 0, hole / 2, 16)], 8, "dark");
   };
   const knob = (tpl, tag, group, o, n, af, hole, rad) => {
     const cuts = [0, 1, 2, 3, 4, 5].map((j) => circ((rad + 1) * Math.cos((j * Math.PI) / 3), (rad + 1) * Math.sin((j * Math.PI) / 3), rad / 4, 16));
@@ -135,8 +145,14 @@ export function build(design, P) {
       part(inner ? "clampInner" : "clampOuter", "clamp", "clamp", pX(-n * T / 2 + k * T),
         [rect(front - J / 2, JAW / 2, J, JAW), rect(14, (-B - 32 + JAW) / 2, 22, B + 32 + JAW), rect(-27.5, -B - 22, 105, 20)], cuts, T, "wood2");
     }
-    knob("knobM6", "clampKnob", "clamp", [0, -45, -B - 40], [0, 0, -1], 10.1, 6.4, 18);
-    bolt("clampKnob", "clamp", [0, -45, -B - 40], [0, 0, 1], 40, 6, 10, 4);
+    // the screw pushes a pressure pad (not the bolt tip) against the shelf, so the knob hangs 4 mm lower
+    gripKnob("knobM6", "clampKnob", "clamp", [0, -45, -B - 44], [0, 0, -1], 10.1, 6.4);
+    bolt("clampKnob", "clamp", [0, -45, -B - 44], [0, 0, 1], 40, 6, 10, 4);
+    { const hw = (n * T) / 2 + 0.4, Wp = 2 * (hw + 2.5), top = -B - 1.5;
+      part("clampPad", "clampKnob", "clamp", pZ(top - 5), [rect(0, -45, Wp, 40)], [], 5, "petg");
+      for (const s of [-1, 1]) part(null, "clampKnob", "clamp", pX(s > 0 ? hw : -hw - 2.5), [rect(-45, top - 10, 40, 20)], [], 2.5, "petg");
+      part("padGrip", "clampKnob", "clamp", pZ(top), [rect(0, -45, Wp - 2, 38)], [], 1.5, "red");
+    }
     knob("knobM8", "swivelHw", "clamp", [0, SWY, -1.6], [0, 0, -1], 13.1, 8.4, 20);
     washer("swivelHw", "clamp", [0, SWY, 0], [0, 0, -1], 16, 8.4, 1.6, "steel");
   }
@@ -187,8 +203,8 @@ export function build(design, P) {
         bolt("jointHw", gb, [s * (oi - 1.6), J[k], ZS], [s, 0, 0], 40, 8, 13, 5.3);
         washer("jointHw", gb, [s * oi, J[k], ZS], [-s, 0, 0], 16, 8.4, 1.6, "steel");
         washer("jointHw", gb, [s * o, J[k], ZS], [s, 0, 0], 16, 8.4, 1.6, "steel");
-        washer("jointHw", gr, [s * (S / 2 + T), J[k], ZS], [s, 0, 0], 20, 8.4, 1, "rubber");
-        washer("jointHw", gr, [s * (S / 2 - T), J[k], ZS], [-s, 0, 0], 20, 8.4, 1, "rubber");
+        washer("jointHw", gr, [s * (S / 2 + T), J[k], ZS], [s, 0, 0], 20, 8.4, 1, "rubber", "washerM8");
+        washer("jointHw", gr, [s * (S / 2 - T), J[k], ZS], [-s, 0, 0], 20, 8.4, 1, "rubber", "washerM8");
       }
     }
   }
@@ -283,8 +299,8 @@ export function build(design, P) {
       for (const sy of [-1, 1]) {
         const yc = TY + sy * yk;
         part("knuckle", "legs", grp, plane([0, yc - 8, 0], [0, 1, 0], [-1, 0, 0]), [circ(-sx * xa, za, 9)], [circ(-sx * xa, za, 2.65, 16), rect(-sx * xa, top + 3.4, T + 0.2, 6.8)], 16, "petg");
-        washer("legHw", grp, [sx * xa, yc + 8, za], [0, 1, 0], 14, 5.3, 1, "rubber");
-        washer("legHw", grp, [sx * xa, yc - 8, za], [0, -1, 0], 14, 5.3, 1, "rubber");
+        washer("legHw", grp, [sx * xa, yc + 8, za], [0, 1, 0], 14, 5.3, 1, "rubber", "washerM5");
+        washer("legHw", grp, [sx * xa, yc - 8, za], [0, -1, 0], 14, 5.3, 1, "rubber", "washerM5");
       }
     }
     feet(0, TY, xa, DL, bot - SOLE, "legL", "legR");
@@ -353,6 +369,7 @@ export function laserParts(info) {
 export function printParts(design, N = 2) {
   return Object.entries(CATALOG).filter(([, c]) => c.kind === "print" && (!c.d || c.d === design)).map(([id, c]) => {
     // one more joint per extra section = 2 more M8 knobs
+    if (id === "washerM8") return { id, ...c, qty: 4 * (N + 1) };
     if (id === "knobM8" && N > 2) return { id, ...c, qty: c.qty + 2 * (N - 2), file: c.file, note: c.note.replace("on both arms", `on all ${N + 1} joints, both sides`) };
     return { id, ...c };
   });

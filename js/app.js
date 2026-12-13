@@ -165,11 +165,9 @@ function renderParts() {
     else { const a = document.createElement("a"); a.href = `files/${pre()}${p.file}`; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
   }));
   document.querySelectorAll(".cur-design").forEach((el) => (el.textContent = (design === 1 ? "Design 1 · desk base" : "Design 2 · folding legs") + (P.N > 2 ? ` · ${P.N} arm sections` : "")));
-  const ex = P.N - 2, hw = $("#hw-extra");
-  if (hw) { hw.hidden = ex <= 0; hw.querySelector("span").textContent = ex > 0 ? `Your ${P.N}-section arm needs ${2 * ex} more M8 × 40 bolts, ${2 * ex} more M8 nuts, ${4 * ex} more steel washers and ${4 * ex} more rubber washers than the list above (one more joint per extra section).` : ""; }
 }
 $("#cradle-toggle").checked = withCradle;
-$("#cradle-toggle").addEventListener("change", (e) => { withCradle = e.target.checked; store.set("dpCradle", withCradle); renderParts(); renderStats(); });
+$("#cradle-toggle").addEventListener("change", (e) => { withCradle = e.target.checked; store.set("dpCradle", withCradle); renderParts(); renderStats(); renderBuy(); });
 $("[data-zip=laser]").addEventListener("click", () => {
   const files = {}, lp = laserList();
   for (const t of lp) { const f = partFiles(t, P), n = `one-part-per-file/${pre()}Laser_${slug(t.name)}_cut-x${t.qty}`; files[n + ".svg"] = f.svg; files[n + ".dxf"] = f.dxf; }
@@ -210,6 +208,48 @@ function applyFix(c) {
   return notes;
 }
 
+// ---------- what to buy ----------
+function buyList() {
+  const N = P.N, j = N + 1, lp = laserParts(info).filter((t) => withCradle || !t.optional);
+  const sheets = nest(lp, P).sheets.length;
+  const L = [
+    ["Bolts, nuts & washers", [
+      ["b2", `${2 * j} × M8 × 40 mm hex bolts (ISO 4017): one each side of every joint`],
+      ["b3", "1 × M8 × 45 mm countersunk (flat-head) bolt (ISO 10642): the swivel"],
+      ["b4", `${2 * j + 1} × M8 nuts (ISO 4032): pressed into the knobs`],
+      ["b5", `${4 * j + 1} × M8 flat washers, Ø16 (ISO 7089)`],
+      ["b6", "1 × M6 × 40 mm hex bolt + 1 × M6 nut: the clamp screw"],
+      ...(design === 2 ? [["b7", "4 × M5 × 35 hex bolts, 4 × M5 nuts, 8 × M5 washers: leg hinges"], ["b7b", "8 × M3 × 12 flat-head bolts + 8 × M3 nuts: hinge brackets"]] : []),
+    ]],
+    ["Materials", [
+      ["b1", `${sheets} sheet${sheets > 1 ? "s" : ""} of 1/4″ plywood (Baltic birch is stiffest), sized to your laser bed`],
+      ["b8", `PETG filament (about ${design === 2 ? 220 : 170} g) and TPU 95A filament (about 160 g)`],
+      ["b9", "Wood glue, a few clamps, 220-grit sandpaper"],
+    ]],
+    ["Optional", [
+      ["b12", `Rubber or cork washers, only if you don't print the TPU ones: ${4 * j} × Ø20 with an M8 hole${design === 2 ? ", 8 × Ø14 with an M5 hole" : ""}`],
+      ...(withCradle ? [["b13", "2 × #6 wood screws, about 1-1/4″: HDMI cradle"]] : []),
+      ["b14", "A tube of super glue: keeps the nuts in the knobs"],
+    ]],
+  ];
+  return L;
+}
+const BUY_KEY = "deskPlatformTwinChecklist";
+function renderBuy() {
+  const saved = store.get(BUY_KEY) || {};
+  $("#checklist").innerHTML = buyList().map(([g, items]) => `<div class="buy-group">${g}</div>` + items.map(([k, t]) =>
+    `<label class="check"><input type="checkbox" data-k="${k}" ${saved[k] ? "checked" : ""}><span class="${saved[k] ? "done" : ""}">${t}</span></label>`).join("")).join("");
+  $("#checklist").querySelectorAll("input").forEach((b) => b.addEventListener("change", () => {
+    const sv = store.get(BUY_KEY) || {}; sv[b.dataset.k] = b.checked; store.set(BUY_KEY, sv);
+    b.nextElementSibling.classList.toggle("done", b.checked);
+  }));
+}
+$("[data-copy-buy]").addEventListener("click", async () => {
+  const txt = `Laptop arm + mini desk: shopping list (Design ${design}, ${P.N} arm sections)\n` + buyList().map(([g, items]) => `\n${g}\n` + items.map(([, t]) => `- ${t}`).join("\n")).join("\n") + "\n";
+  try { await navigator.clipboard.writeText(txt); $("#buy-copied").textContent = "Copied"; } catch { $("#buy-copied").textContent = "Couldn't copy: select the list and copy it"; }
+  setTimeout(() => ($("#buy-copied").textContent = ""), 2500);
+});
+
 // ---------- update loop ----------
 const viewer = createViewer($("#viewer"));
 viewer.setUnits(mmIn);
@@ -235,7 +275,7 @@ function update(manualFix) {
   viewer.setModel(info, P, [...pendingNotes, ...notes], editedNow ? { k: editedNow, name: NAMES[editedNow], val: valTxt(editedNow, P[editedNow]) } : null);
   pendingNotes = []; editedNow = null;
   asm.setModel(info, P);
-  renderChecks(); renderParts(); renderStats();
+  renderChecks(); renderParts(); renderStats(); renderBuy();
 }
 renderSizes();
 setDesign(design);
