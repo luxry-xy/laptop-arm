@@ -209,26 +209,27 @@ function applyFix(c) {
 }
 
 // ---------- what to buy ----------
-// each item: [key, text, Amazon search]
+// each item: [key, text, Amazon search, { asin, pack, qty }]: items with an ASIN link to that exact listing and go in the one-click cart
 const amz = (q) => "https://www.amazon.com/s?k=" + encodeURIComponent(q);
+const dp = (asin) => `https://www.amazon.com/dp/${asin}`;
 function buyList() {
   const N = P.N, j = N + 1, lp = laserParts(info).filter((t) => withCradle || !t.optional);
   const sheets = nest(lp, P).sheets.length;
   return [
     ["Bolts, nuts & washers", [
-      ["b2", `${2 * j} × M8 × 40 mm hex bolts (ISO 4017): one each side of every joint`, "M8 x 40mm hex head bolts"],
-      ["b3", "1 × M8 × 45 mm countersunk (flat-head) bolt (ISO 10642): the swivel", "M8 x 45mm countersunk flat head bolt"],
-      ["b4", `${2 * j + 1} × M8 nuts (ISO 4032): pressed into the knobs`, "M8 hex nuts"],
-      ["b5", `${4 * j + 1} × M8 flat washers, Ø16 (ISO 7089)`, "M8 flat washers 16mm"],
-      ["b6", "1 × M6 × 40 mm hex bolt + 1 × M6 nut: the clamp screw", "M6 x 40mm hex bolt with nut"],
-      ...(design === 2 ? [["b7", "4 × M5 × 35 hex bolts, 4 × M5 nuts, 8 × M5 washers: leg hinges", "M5 x 35mm hex bolts nuts washers"],
-                          ["b7b", "8 × M3 × 12 flat-head bolts + 8 × M3 nuts: hinge brackets", "M3 x 12mm flat head screws with nuts"]] : []),
+      ["b2", `${2 * j} × M8 × 40 mm hex bolts (ISO 4017): one each side of every joint`, "M8 x 40mm hex head bolts", { asin: "B099JZ352F", pack: "pack of 10", qty: Math.ceil((2 * j) / 10) }],
+      ["b3", "1 × M8 × 45 mm countersunk (flat-head) bolt (ISO 10642): the swivel", "M8 x 45mm countersunk flat head bolt", { asin: "B0F9K3PV88", pack: "pack of 10", qty: 1 }],
+      ["b4", `${2 * j + 1} × M8 nuts (ISO 4032): pressed into the knobs`, "M8 hex nuts", { asin: "B0CMCCN83Q", pack: "pack of 30", qty: 1 }],
+      ["b5", `${4 * j + 1} × M8 flat washers, Ø16 (ISO 7089)`, "M8 flat washers 16mm", { asin: "B018TG7ZMM", pack: "pack of 100", qty: 1 }],
+      ["b6", "1 × M6 × 40 mm hex bolt + 1 × M6 nut: the clamp screw", "M6 x 40mm hex bolt with nut", { asin: "B01N6E7S6B", pack: "5 bolt + nut sets", qty: 1 }],
+      ...(design === 2 ? [["b7", "4 × M5 × 35 bolts, 4 × M5 nuts, 8 × M5 washers: leg hinges", "M5 x 35mm bolts nuts washers", { asin: "B078GV198T", pack: "12 sets", qty: 1 }],
+                          ["b7b", "8 × M3 × 12 flat-head bolts + 8 × M3 nuts: hinge brackets", "M3 x 12mm flat head screws with nuts", { asin: "B076J3W7R4", pack: "assortment with nuts", qty: 1 }]] : []),
     ]],
     ["Materials", [
-      ["b1", `${sheets} sheet${sheets > 1 ? "s" : ""} of 1/4″ plywood (Baltic birch is stiffest), sized to your laser bed`, "1/4 inch baltic birch plywood sheets laser"],
-      ["b8", `PETG filament (about ${design === 2 ? 220 : 170} g)`, "PETG filament 1.75mm"],
-      ["b8b", "TPU 95A filament (about 160 g)", "TPU 95A filament 1.75mm"],
-      ["b9", "Wood glue", "wood glue"],
+      ["b1", `${sheets} sheet${sheets > 1 ? "s" : ""} of 1/4″ Baltic birch plywood, 12 × 20″`, "1/4 inch baltic birch plywood sheets laser", { asin: "B0842CDDFK", pack: "box of 6", qty: Math.ceil(sheets / 6) }],
+      ["b8", `PETG filament, black (you'll use about ${design === 2 ? 220 : 170} g)`, "PETG filament 1.75mm", { asin: "B0D41Y3WWZ", pack: "1 kg", qty: 1 }],
+      ["b8b", "TPU 95A filament, red (you'll use about 160 g)", "TPU 95A filament 1.75mm", { asin: "B0C7BX6N8V", pack: "1 kg", qty: 1 }],
+      ["b9", "Wood glue", "wood glue", { asin: "B0000223US", pack: "Titebond II, 8 oz", qty: 1 }],
       ["b9b", "A few clamps and 220-grit sandpaper", "spring clamps woodworking"],
     ]],
     ["Optional", [
@@ -238,18 +239,26 @@ function buyList() {
     ]],
   ];
 }
+// one Amazon link that drops every listed item into the cart (Amazon asks you to confirm first)
+function cartURL() {
+  const items = buyList().flatMap(([, it]) => it).filter((x) => x[3] && x[3].asin);
+  return "https://www.amazon.com/gp/aws/cart/add.html?" + items.map((x, i) => `ASIN.${i + 1}=${x[3].asin}&Quantity.${i + 1}=${x[3].qty}`).join("&");
+}
 const BUY_KEY = "deskPlatformTwinChecklist";
 function renderBuy() {
   const saved = store.get(BUY_KEY) || {};
-  $("#checklist").innerHTML = buyList().map(([g, items]) => `<div class="buy-group">${g}</div>` + items.map(([k, t, q]) =>
-    `<div class="buy-row"><label class="check"><input type="checkbox" data-k="${k}" ${saved[k] ? "checked" : ""}><span class="${saved[k] ? "done" : ""}">${t}</span></label><a class="amz" href="${amz(q)}" target="_blank" rel="noopener">Amazon ↗</a></div>`).join("")).join("");
+  $("#checklist").innerHTML = buyList().map(([g, items]) => `<div class="buy-group">${g}</div>` + items.map(([k, t, q, o]) =>
+    `<div class="buy-row"><label class="check"><input type="checkbox" data-k="${k}" ${saved[k] ? "checked" : ""}><span class="${saved[k] ? "done" : ""}">${t}${o ? ` <em class="pack">${o.qty > 1 ? o.qty + " × " : ""}${o.pack}</em>` : ""}</span></label>${o ? `<a class="amz" href="${dp(o.asin)}" target="_blank" rel="noopener">View item ↗</a>` : `<a class="amz ghost" href="${amz(q)}" target="_blank" rel="noopener">Search ↗</a>`}</div>`).join("")).join("");
+  const n = buyList().flatMap(([, it]) => it).filter((x) => x[3]).length;
+  $("#cart-btn").href = cartURL();
+  $("#cart-count").textContent = `${n} items`;
   $("#checklist").querySelectorAll("input").forEach((b) => b.addEventListener("change", () => {
     const sv = store.get(BUY_KEY) || {}; sv[b.dataset.k] = b.checked; store.set(BUY_KEY, sv);
     b.nextElementSibling.classList.toggle("done", b.checked);
   }));
 }
 $("[data-copy-buy]").addEventListener("click", async () => {
-  const txt = `Laptop arm + mini desk: shopping list (Design ${design}, ${P.N} arm sections)\n` + buyList().map(([g, items]) => `\n${g}\n` + items.map(([, t, q]) => `- ${t}\n  ${amz(q)}`).join("\n")).join("\n") + "\n";
+  const txt = `Laptop arm + mini desk: shopping list (Design ${design}, ${P.N} arm sections)\n` + buyList().map(([g, items]) => `\n${g}\n` + items.map(([, t, q, o]) => `- ${t}${o ? ` (${o.qty > 1 ? o.qty + " x " : ""}${o.pack})` : ""}\n  ${o ? dp(o.asin) : amz(q)}`).join("\n")).join("\n") + `\nAdd everything to your Amazon cart:\n${cartURL()}\n`;
   try { await navigator.clipboard.writeText(txt); $("#buy-copied").textContent = "Copied"; } catch { $("#buy-copied").textContent = "Couldn't copy: select the list and copy it"; }
   setTimeout(() => ($("#buy-copied").textContent = ""), 2500);
 });
