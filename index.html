@@ -228,12 +228,19 @@
   .verdict.no { background: var(--tpu); } .verdict.yes { background: #2f8f4e; }
   body:not(.is-d2) .d2only { display: none; }
   @media (max-width: 820px) { .sizes, .guide, .safety, #checks { grid-template-columns: 1fr; } .a-canvas { min-height: 300px; } .sz { grid-template-columns: 1fr 104px; } .sz input[type=range] { grid-column: 1 / -1; grid-row: 2; } }
+  .sitebar { border-bottom: 1px solid var(--line); background: var(--card); }
+  .sitebar .wrap { display: flex; gap: 4px; padding-top: 8px; padding-bottom: 8px; overflow-x: auto; align-items: center; }
+  .sitebar span { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-right: 8px; white-space: nowrap; }
+  .sitebar a { white-space: nowrap; text-decoration: none; font-size: 14px; padding: 5px 12px; border-radius: 999px; color: var(--muted); }
+  .sitebar a:hover { color: var(--ink); }
+  .sitebar a[aria-current="page"] { background: var(--ink); color: var(--bg); }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/polygon-clipping@0.15.7/dist/polygon-clipping.umd.min.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","fflate":"https://cdn.jsdelivr.net/npm/fflate@0.8.2/esm/browser.js"}}</script>
 <script type="module" src="js/app.js"></script>
 </head>
 <body>
+<div class="sitebar"><div class="wrap"><span>Builds</span><a href="./" aria-current="page">Laptop arm + mini desk</a><a href="monitor-arm.html">Monitor arm</a></div></div>
 
 <header class="hero wrap">
   <div class="eyebrow">Build guide · Laser cut + 3D print · Every size adjustable</div>
